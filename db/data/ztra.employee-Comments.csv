@@ -1,0 +1,5 @@
+CommentId,EmployeeId,CommentText,CommentType,Rating,CreatedBy,CreatedDate
+1001,1,Excellent travail ce mois-ci,P,5,SYSTEM,2024-02-01
+1002,1,Bonne communication avec l equipe,G,4,SYSTEM,2024-03-01
+1003,2,Leadership remarquable,P,5,SYSTEM,2024-02-15
+1004,3,Doit ameliorer sa ponctualite,W,2,SYSTEM,2024-03-10
