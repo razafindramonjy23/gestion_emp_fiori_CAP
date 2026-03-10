@@ -1,0 +1,4 @@
+LeaveId,EmployeeId,LeaveType,StartDate,EndDate,Days,Reason,Status,CreatedBy,CreatedAt
+1,1,CA,2024-07-01,2024-07-05,5,Vacances été,AP,SYSTEM,2024-06-01
+2,2,MA,2024-08-10,2024-08-12,3,Maladie,PE,SYSTEM,2024-08-09
+3,1,SS,2024-09-01,2024-09-03,3,Raisons personnelles,RE,SYSTEM,2024-08-25

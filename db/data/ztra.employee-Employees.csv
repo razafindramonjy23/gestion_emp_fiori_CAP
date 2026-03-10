@@ -1,5 +1,4 @@
 EmployeeId,FirstName,LastName,Email,Phone,Department,PositionTitle,HireDate,Salary,Status,ManagerId,PhotoUrl,CreatedBy,ChangedBy
-1,Jean,Dupont,jean.dupont@test.com,0612345678,IT,Developer,2024-01-15,3000.00,A,"https://png.pngtree.com/png-vector/20240223/ourmid/pngtree-cute-zoology-cat-beautiful-doll-on-a-black-background-funny-adorable-png-image_11869679.png",SYSTEM,SYSTEM
-2,Marie,Martin,marie.martin@test.com,0623456789,HR,Manager,2023-06-01,4500.00,A,1,,SYSTEM,SYSTEM
-3,Paul,Bernard,paul.bernard@test.com,0634567890,Finance,Analyst,2024-03-01,3500.00,I,2,,SYSTEM,SYSTEM
-
+1,Jean,Dupont,jean.dupont@test.com,0612345678,IT,Developer,2024-01-15,3000.00,A,,https://i.pravatar.cc/150?img=1,SYSTEM,SYSTEM
+2,Marie,Martin,marie.martin@test.com,0623456789,HR,Manager,2023-06-01,4500.00,A,1,https://i.pravatar.cc/150?img=2,SYSTEM,SYSTEM
+3,Paul,Bernard,paul.bernard@test.com,0634567890,Finance,Analyst,2024-03-01,3500.00,A,2,https://i.pravatar.cc/150?img=3,SYSTEM,SYSTEM

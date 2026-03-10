@@ -1,0 +1,9 @@
+{
+  "sourceTemplate": {
+    "id": "@sap/generator-fiori:lrop",
+    "version": "1.0.0",
+    "toolsId": "list-report-page"
+  },
+  "projectId": "zmanageemployeetra",
+  "generatorVersion": "1.10.4"
+}

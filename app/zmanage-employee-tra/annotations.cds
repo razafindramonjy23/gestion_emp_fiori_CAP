@@ -1,105 +1,114 @@
 using EmployeeService as service from '../../srv/employee-service';
 
-using from '@sap/cds/common';
-
 // ══════════════════════════════════════════
-// VALUE HELPS
+// CACHER IDs
 // ══════════════════════════════════════════
 annotate service.Employees with {
+  EmployeeId @( UI.Hidden: true, Common.FieldControl: #ReadOnly );
+}
+annotate service.Comments with {
+  CommentId  @( UI.Hidden: true );
+  EmployeeId @( UI.Hidden: true );
+}
+annotate service.Leaves with {
+  LeaveId    @( UI.Hidden: true );
+  EmployeeId @( UI.Hidden: true );
+  ApprovedBy @( UI.Hidden: true );
+  ApprovedAt @( UI.Hidden: true );
+}
 
+// ══════════════════════════════════════════
+// VALUE HELPS EMPLOYEES
+// ══════════════════════════════════════════
+annotate service.Employees with {
   Status @(
-    Common.ValueListWithFixedValues: true,
+    Common.FieldControl             : #Optional,
+    Common.ValueListWithFixedValues : true,
     Common.ValueList: {
-      $Type         : 'Common.ValueListType',
       CollectionPath: 'StatusVH',
-      Parameters    : [
-        {
-          $Type            : 'Common.ValueListParameterOut',
-          LocalDataProperty: Status,
-          ValueListProperty: 'code'
-        },
-        {
-          $Type            : 'Common.ValueListParameterDisplayOnly',
-          ValueListProperty: 'name'
-        }
+      Parameters: [
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: Status,     ValueListProperty: 'code' },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'name' }
       ]
     }
   );
-
   Department @(
-    //Common.ValueListWithFixedValues: true,
     Common.ValueList: {
-      $Type         : 'Common.ValueListType',
       CollectionPath: 'DepartmentVH',
-      Parameters    : [
-        {
-          $Type            : 'Common.ValueListParameterOut',
-          LocalDataProperty: Department,
-          ValueListProperty: 'code'
-        },
-        {
-          $Type            : 'Common.ValueListParameterDisplayOnly',
-          ValueListProperty: 'name'
-        }
+      Parameters: [
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: Department, ValueListProperty: 'code' },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'name' }
       ]
     }
   );
-
   ManagerId @(
     Common.ValueList: {
-      $Type         : 'Common.ValueListType',
       CollectionPath: 'Employees',
-      Parameters    : [
-        {
-          $Type            : 'Common.ValueListParameterOut',
-          LocalDataProperty: ManagerId,
-          ValueListProperty: 'EmployeeId'
-        },
-        {
-          $Type            : 'Common.ValueListParameterDisplayOnly',
-          ValueListProperty: 'FullName'
-        }
+      Parameters: [
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: ManagerId,  ValueListProperty: 'EmployeeId' },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'FullName'  }
       ]
     }
   );
 }
 
+// ══════════════════════════════════════════
+// VALUE HELPS COMMENTS
+// ══════════════════════════════════════════
 annotate service.Comments with {
-
   CommentType @(
     Common.ValueListWithFixedValues: true,
     Common.ValueList: {
-      $Type         : 'Common.ValueListType',
       CollectionPath: 'CommentTypeVH',
-      Parameters    : [
-        {
-          $Type            : 'Common.ValueListParameterOut',
-          LocalDataProperty: CommentType,
-          ValueListProperty: 'code'
-        },
-        {
-          $Type            : 'Common.ValueListParameterDisplayOnly',
-          ValueListProperty: 'name'
-        }
+      Parameters: [
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: CommentType, ValueListProperty: 'code' },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'name' }
       ]
     }
   );
-
   Rating @(
     Common.ValueListWithFixedValues: true,
     Common.ValueList: {
-      $Type         : 'Common.ValueListType',
       CollectionPath: 'RatingVH',
-      Parameters    : [
-        {
-          $Type            : 'Common.ValueListParameterOut',
-          LocalDataProperty: Rating,
-          ValueListProperty: 'code'
-        },
-        {
-          $Type            : 'Common.ValueListParameterDisplayOnly',
-          ValueListProperty: 'name'
-        }
+      Parameters: [
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: Rating,      ValueListProperty: 'code' },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'name' }
+      ]
+    }
+  );
+}
+
+// ══════════════════════════════════════════
+// VALUE HELPS LEAVES
+// ══════════════════════════════════════════
+annotate service.Leaves with {
+  LeaveType @(
+    Common.ValueListWithFixedValues: true,
+    Common.ValueList: {
+      CollectionPath: 'LeaveTypeVH',
+      Parameters: [
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: LeaveType, ValueListProperty: 'code' },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'name' }
+      ]
+    }
+  );
+  Status @(
+    Common.FieldControl             : #Optional,
+    Common.ValueListWithFixedValues : true,
+    Common.ValueList: {
+      CollectionPath: 'LeaveStatusVH',
+      Parameters: [
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: Status, ValueListProperty: 'code' },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'name' }
+      ]
+    }
+  );
+  EmployeeId @(
+    Common.ValueList: {
+      CollectionPath: 'Employees',
+      Parameters: [
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: EmployeeId, ValueListProperty: 'EmployeeId' },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'FullName'  }
       ]
     }
   );
@@ -118,9 +127,12 @@ annotate service.Employees with @(
     Description    : { Value: PositionTitle }
   },
 
-  UI.SelectionFields: [
-    FirstName, LastName, Department, Status
+  UI.Identification: [
+    { $Type: 'UI.DataFieldForAction', Label: '✅ Activer',    Action: 'EmployeeService.Employees_activate'   },
+    { $Type: 'UI.DataFieldForAction', Label: '🚫 Désactiver', Action: 'EmployeeService.Employees_deactivate' }
   ],
+
+  UI.SelectionFields: [ FirstName, LastName, Department, Status ],
 
   UI.LineItem: [
     { $Type: 'UI.DataField', Value: EmployeeId,    Label: 'ID'         },
@@ -148,18 +160,13 @@ annotate service.Employees with @(
         { $Type: 'UI.ReferenceFacet', ID: 'SalaryInfo',  Label: 'Salary & Status', Target: '@UI.FieldGroup#SalaryInfo'  }
       ]
     },
-    {
-      $Type : 'UI.ReferenceFacet',
-      ID    : 'Comments',
-      Label : 'Comments',
-      Target: 'Comments/@UI.LineItem'
-    }
+    { $Type: 'UI.ReferenceFacet', ID: 'Comments', Label: 'Comments', Target: 'Comments/@UI.LineItem' },
+    { $Type: 'UI.ReferenceFacet', ID: 'Leaves',   Label: 'Congés',   Target: 'Leaves/@UI.LineItem'   }
   ],
 
   UI.FieldGroup#GeneralInfo: {
     $Type: 'UI.FieldGroupType',
     Data : [
-      { $Type: 'UI.DataField', Value: EmployeeId,    Label: 'Employee ID' },
       { $Type: 'UI.DataField', Value: FirstName,     Label: 'First Name'  },
       { $Type: 'UI.DataField', Value: LastName,      Label: 'Last Name'   },
       { $Type: 'UI.DataField', Value: Department,    Label: 'Department'  },
@@ -227,6 +234,64 @@ annotate service.Comments with @(
       { $Type: 'UI.DataField', Value: Rating,      Label: 'Rating'     },
       { $Type: 'UI.DataField', Value: CreatedBy,   Label: 'Created By' },
       { $Type: 'UI.DataField', Value: CreatedDate, Label: 'Date'       }
+    ]
+  }
+);
+
+// ══════════════════════════════════════════
+// LEAVES UI
+// ══════════════════════════════════════════
+annotate service.Leaves with @(
+
+  UI.HeaderInfo: {
+    TypeName       : 'Congé',
+    TypeNamePlural : 'Congés',
+    Title          : { Value: LeaveType },
+    Description    : { Value: Status }
+  },
+
+  UI.Identification: [
+    { $Type: 'UI.DataFieldForAction', Label: '✅ Approuver', Action: 'EmployeeService.Leaves_approve' },
+    { $Type: 'UI.DataFieldForAction', Label: '❌ Refuser',   Action: 'EmployeeService.Leaves_reject'  }
+  ],
+
+  UI.SelectionFields: [ LeaveType, Status ],
+
+  UI.LineItem: [
+    { $Type: 'UI.DataField', Value: LeaveType,  Label: 'Type'    },
+    { $Type: 'UI.DataField', Value: StartDate,  Label: 'Début'   },
+    { $Type: 'UI.DataField', Value: EndDate,    Label: 'Fin'     },
+    { $Type: 'UI.DataField', Value: Days,       Label: 'Jours'   },
+    {
+      $Type      : 'UI.DataFieldWithCriticality',
+      Value      : Status,
+      Label      : 'Statut',
+      Criticality: StatusCriticality
+    }
+  ],
+
+  UI.Facets: [{
+    $Type : 'UI.ReferenceFacet',
+    Label : 'Détail Congé',
+    Target: '@UI.FieldGroup#LeaveDetail'
+  }],
+
+  UI.FieldGroup#LeaveDetail: {
+    $Type: 'UI.FieldGroupType',
+    Data : [
+      { $Type: 'UI.DataField', Value: LeaveType,  Label: 'Type de congé' },
+      { $Type: 'UI.DataField', Value: StartDate,  Label: 'Date début'    },
+      { $Type: 'UI.DataField', Value: EndDate,    Label: 'Date fin'      },
+      { $Type: 'UI.DataField', Value: Days,       Label: 'Jours ouvrés'  },
+      { $Type: 'UI.DataField', Value: Reason,     Label: 'Motif'         },
+      {
+        $Type      : 'UI.DataFieldWithCriticality',
+        Value      : Status,
+        Label      : 'Statut',
+        Criticality: StatusCriticality
+      },
+      { $Type: 'UI.DataField', Value: CreatedBy,  Label: 'Créé par'      },
+      { $Type: 'UI.DataField', Value: CreatedAt,  Label: 'Créé le'       }
     ]
   }
 );
