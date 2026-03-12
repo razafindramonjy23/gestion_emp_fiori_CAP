@@ -8,39 +8,17 @@ module.exports = cds.service.impl(async function () {
   // EMPLOYEES
   // ════════════════════════════════════════
 
-  this.before('NEW', 'Employees', async (req) => {
-    const data = req.data;
-
-    const { Employees } = cds.entities('ztra.employee');
-    
-    // Max dans table active
-    const result = await cds.run(
-      SELECT.one.from(Employees).columns('max(EmployeeId) as maxId')
-    );
-    const currentMax = result?.maxId || 0;
-
-    // Max dans drafts
-    let draftMax = 0;
-    try {
-      const allDrafts = await cds.run(
-        SELECT.from('EmployeeService.Employees.drafts')
-          .columns('EmployeeId')
-          .where('EmployeeId IS NOT NULL')
-      );
-      draftMax = allDrafts.reduce((max, d) => {
-        const num = Number(d.EmployeeId) || 0;
-        return num > max ? num : max;
-      }, 0);
-    } catch (e) { draftMax = 0; }
-
-    data.EmployeeId = Math.max(currentMax, draftMax) + 1;
-    if (!data.Status) data.Status = 'A';
-    data.CreatedBy = req.user?.id || 'SYSTEM';
-    data.ChangedBy = req.user?.id || 'SYSTEM';
-});
-
   this.before('CREATE', Employees, async (req) => {
     const data = req.data;
+
+    // Auto-incrément EmployeeId à la sauvegarde finale
+    const db     = await cds.connect.to('db');
+    const result = await db.run(
+      SELECT.one.from('ztra_employee_Employees').columns('max(EmployeeId) as maxId')
+    );
+    data.EmployeeId = (result?.maxId || 0) + 1;
+
+    // Validations
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!data.Email || !emailRegex.test(data.Email))
       return req.error(400, 'Email invalide');
@@ -48,6 +26,9 @@ module.exports = cds.service.impl(async function () {
       return req.error(400, 'Date embauche ne peut pas être dans le futur');
     if (data.Salary && data.Salary < 0)
       return req.error(400, 'Salaire ne peut pas être négatif');
+
+    if (!data.Status) data.Status = 'A';
+    data.CreatedBy = req.user?.id || 'SYSTEM';
     data.ChangedBy = req.user?.id || 'SYSTEM';
   });
 
@@ -64,25 +45,25 @@ module.exports = cds.service.impl(async function () {
   });
 
   this.before('DELETE', Employees, async (req) => {
-    const { EmployeeId } = req.params[0];
-    await DELETE.from(Comments).where({ EmployeeId });
-    await DELETE.from(Leaves).where({ EmployeeId });
+    const { ID } = req.params[0];
+    await DELETE.from(Comments).where({ EmployeeID: ID });
+    await DELETE.from(Leaves).where({ EmployeeID: ID });
   });
 
   this.on('activate', async (req) => {
-    const { EmployeeId } = req.params[0];
+    const { ID } = req.params[0];
     await UPDATE(Employees)
       .set({ Status: 'A', ChangedBy: req.user?.id || 'SYSTEM' })
-      .where({ EmployeeId });
-    return await SELECT.one.from(Employees).where({ EmployeeId });
+      .where({ ID });
+    return await SELECT.one.from(Employees).where({ ID });
   });
 
   this.on('deactivate', async (req) => {
-    const { EmployeeId } = req.params[0];
+    const { ID } = req.params[0];
     await UPDATE(Employees)
       .set({ Status: 'I', ChangedBy: req.user?.id || 'SYSTEM' })
-      .where({ EmployeeId });
-    return await SELECT.one.from(Employees).where({ EmployeeId });
+      .where({ ID });
+    return await SELECT.one.from(Employees).where({ ID });
   });
 
   this.on('uploadPhoto', async (req) => {
@@ -95,8 +76,8 @@ module.exports = cds.service.impl(async function () {
         PhotoMimeType: mimeType || 'image/jpeg',
         PhotoUrl     : `data:${mimeType};base64,${photoBase64}`
       })
-      .where({ EmployeeId: employeeId });
-    return `Photo uploadée pour l'employé ${employeeId}`;
+      .where({ ID: employeeId });
+    return `Photo uploadée`;
   });
 
   // ════════════════════════════════════════
@@ -105,25 +86,11 @@ module.exports = cds.service.impl(async function () {
 
   this.before('NEW', 'Comments', async (req) => {
     const data = req.data;
-    const { Comments } = cds.entities('ztra.employee');
-    const result = await cds.run(
-      SELECT.one.from(Comments).columns('max(CommentId) as maxId')
+    const db     = await cds.connect.to('db');
+    const result = await db.run(
+      SELECT.one.from('ztra_employee_Comments').columns('max(CommentId) as maxId')
     );
-    const currentMax = result?.maxId || 0;
-
-    let draftMax = 0;
-    try {
-      const allDrafts = await SELECT
-        .from('EmployeeService.Comments.drafts')
-        .columns('CommentId')
-        .where('CommentId IS NOT NULL');
-      draftMax = allDrafts.reduce((max, d) => {
-        const num = d.CommentId || 0;
-        return num > max ? num : max;
-      }, 0);
-    } catch (e) { draftMax = 0; }
-
-    data.CommentId   = Math.max(currentMax, draftMax) + 1;
+    data.CommentId   = (result?.maxId || 0) + 1;
     data.CreatedBy   = req.user?.id || 'SYSTEM';
     data.CreatedDate = new Date().toISOString().split('T')[0];
     if (!data.CommentType) data.CommentType = 'G';
@@ -142,25 +109,11 @@ module.exports = cds.service.impl(async function () {
 
   this.before('NEW', 'Leaves', async (req) => {
     const data = req.data;
-    const { Leaves } = cds.entities('ztra.employee');
-    const result = await cds.run(
-      SELECT.one.from(Leaves).columns('max(LeaveId) as maxId')
+    const db     = await cds.connect.to('db');
+    const result = await db.run(
+      SELECT.one.from('ztra_employee_Leaves').columns('max(LeaveId) as maxId')
     );
-    const currentMax = result?.maxId || 0;
-
-    let draftMax = 0;
-    try {
-      const allDrafts = await SELECT
-        .from('EmployeeService.Leaves.drafts')
-        .columns('LeaveId')
-        .where('LeaveId IS NOT NULL');
-      draftMax = allDrafts.reduce((max, d) => {
-        const num = d.LeaveId || 0;
-        return num > max ? num : max;
-      }, 0);
-    } catch (e) { draftMax = 0; }
-
-    data.LeaveId   = Math.max(currentMax, draftMax) + 1;
+    data.LeaveId   = (result?.maxId || 0) + 1;
     data.Status    = 'PE';
     data.CreatedBy = req.user?.id || 'SYSTEM';
     data.CreatedAt = new Date().toISOString().split('T')[0];
@@ -191,27 +144,27 @@ module.exports = cds.service.impl(async function () {
   });
 
   this.on('approve', async (req) => {
-    const { LeaveId } = req.params[0];
+    const { ID } = req.params[0];
     await UPDATE(Leaves)
       .set({
         Status    : 'AP',
         ApprovedBy: req.user?.id || 'SYSTEM',
         ApprovedAt: new Date().toISOString().split('T')[0]
       })
-      .where({ LeaveId });
-    return await SELECT.one.from(Leaves).where({ LeaveId });
+      .where({ ID });
+    return await SELECT.one.from(Leaves).where({ ID });
   });
 
   this.on('reject', async (req) => {
-    const { LeaveId } = req.params[0];
+    const { ID } = req.params[0];
     await UPDATE(Leaves)
       .set({
         Status    : 'RE',
         ApprovedBy: req.user?.id || 'SYSTEM',
         ApprovedAt: new Date().toISOString().split('T')[0]
       })
-      .where({ LeaveId });
-    return await SELECT.one.from(Leaves).where({ LeaveId });
+      .where({ ID });
+    return await SELECT.one.from(Leaves).where({ ID });
   });
 
 });

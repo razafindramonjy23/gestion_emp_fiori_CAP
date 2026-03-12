@@ -5,5 +5,7 @@
     "toolsId": "list-report-page"
   },
   "projectId": "zmanageemployeetra",
-  "generatorVersion": "1.10.4"
+  "generatorVersion": "1.10.4",
+  "appId": "zmanageemployeetra",
+  "appPath": "app/zmanage-employee-tra"
 }

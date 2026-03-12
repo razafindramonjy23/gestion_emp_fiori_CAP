@@ -8,11 +8,11 @@ annotate service.Employees with {
 }
 annotate service.Comments with {
   CommentId  @( UI.Hidden: true );
-  EmployeeId @( UI.Hidden: true );
+  EmployeeID @( UI.Hidden: true );
 }
 annotate service.Leaves with {
   LeaveId    @( UI.Hidden: true );
-  EmployeeId @( UI.Hidden: true );
+  EmployeeID @( UI.Hidden: true );
   ApprovedBy @( UI.Hidden: true );
   ApprovedAt @( UI.Hidden: true );
 }
@@ -42,11 +42,14 @@ annotate service.Employees with {
     }
   );
   ManagerId @(
+    Common.Text            : Manager.FullName,
+    Common.TextArrangement : #TextOnly,
     Common.ValueList: {
       CollectionPath: 'Employees',
       Parameters: [
-        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: ManagerId,  ValueListProperty: 'EmployeeId' },
-        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'FullName'  }
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: ManagerId,   ValueListProperty: 'ID'        },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'FullName'   },
+        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'EmployeeId' }
       ]
     }
   );
@@ -71,7 +74,7 @@ annotate service.Comments with {
     Common.ValueList: {
       CollectionPath: 'RatingVH',
       Parameters: [
-        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: Rating,      ValueListProperty: 'code' },
+        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: Rating, ValueListProperty: 'code' },
         { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'name' }
       ]
     }
@@ -103,15 +106,6 @@ annotate service.Leaves with {
       ]
     }
   );
-  EmployeeId @(
-    Common.ValueList: {
-      CollectionPath: 'Employees',
-      Parameters: [
-        { $Type: 'Common.ValueListParameterOut',         LocalDataProperty: EmployeeId, ValueListProperty: 'EmployeeId' },
-        { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'FullName'  }
-      ]
-    }
-  );
 }
 
 // ══════════════════════════════════════════
@@ -127,10 +121,10 @@ annotate service.Employees with @(
     Description    : { Value: PositionTitle }
   },
 
-  UI.Identification: [
-    { $Type: 'UI.DataFieldForAction', Label: '✅ Activer',    Action: 'EmployeeService.Employees_activate'   },
-    { $Type: 'UI.DataFieldForAction', Label: '🚫 Désactiver', Action: 'EmployeeService.Employees_deactivate' }
-  ],
+  // UI.Identification: [
+  //   { $Type: 'UI.DataFieldForAction', Label: 'Activer',    Action: 'EmployeeService.Employees_activate'   },
+  //   { $Type: 'UI.DataFieldForAction', Label: 'Désactiver', Action: 'EmployeeService.Employees_deactivate' }
+  // ],
 
   UI.SelectionFields: [ FirstName, LastName, Department, Status ],
 
@@ -188,15 +182,15 @@ annotate service.Employees with @(
   UI.FieldGroup#SalaryInfo: {
     $Type: 'UI.FieldGroupType',
     Data : [
-      { $Type: 'UI.DataField', Value: Salary, Label: 'Salary' },
+      { $Type: 'UI.DataField', Value: Salary,    Label: 'Salary'      },
       {
         $Type      : 'UI.DataFieldWithCriticality',
         Value      : Status,
         Label      : 'Status',
         Criticality: StatusCriticality
       },
-      { $Type: 'UI.DataField', Value: CreatedBy, Label: 'Created By' },
-      { $Type: 'UI.DataField', Value: ChangedBy, Label: 'Changed By' }
+      { $Type: 'UI.DataField', Value: CreatedBy, Label: 'Created By'  },
+      { $Type: 'UI.DataField', Value: ChangedBy, Label: 'Changed By'  }
     ]
   }
 );
@@ -251,8 +245,8 @@ annotate service.Leaves with @(
   },
 
   UI.Identification: [
-    { $Type: 'UI.DataFieldForAction', Label: '✅ Approuver', Action: 'EmployeeService.Leaves_approve' },
-    { $Type: 'UI.DataFieldForAction', Label: '❌ Refuser',   Action: 'EmployeeService.Leaves_reject'  }
+    { $Type: 'UI.DataFieldForAction', Label: 'Approuver', Action: 'EmployeeService.Leaves_approve' },
+    { $Type: 'UI.DataFieldForAction', Label: 'Refuser',   Action: 'EmployeeService.Leaves_reject'  }
   ],
 
   UI.SelectionFields: [ LeaveType, Status ],

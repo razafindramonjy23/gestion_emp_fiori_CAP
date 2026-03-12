@@ -81,7 +81,11 @@
       "css": []
     },
     "routing": {
-      "config": {},
+      "config": {
+        "flexibleColumnLayout": {
+          "defaultTwoColumnLayoutType": "TwoColumnsMidExpanded"
+        }
+      },
       "routes": [
         {
           "pattern": ":?query:",
@@ -91,12 +95,7 @@
         {
           "pattern": "Employees({key}):?query:",
           "name": "EmployeesObjectPage",
-          "target": "EmployeesObjectPage"
-        },
-        {
-          "pattern": "Employees({key})/Comments({key2}):?query:",
-          "name": "CommentsObjectPage",
-          "target": "CommentsObjectPage"
+          "target": ["EmployeesList", "EmployeesObjectPage"]
         }
       ],
       "targets": {
@@ -132,25 +131,7 @@
           "options": {
             "settings": {
               "editableHeaderContent": false,
-              "contextPath": "/Employees",
-              "navigation": {
-                "Comments": {
-                  "detail": {
-                    "route": "CommentsObjectPage"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "CommentsObjectPage": {
-          "type": "Component",
-          "id": "CommentsObjectPage",
-          "name": "sap.fe.templates.ObjectPage",
-          "options": {
-            "settings": {
-              "editableHeaderContent": false,
-              "contextPath": "/Employees/Comments"
+              "contextPath": "/Employees"
             }
           }
         }
